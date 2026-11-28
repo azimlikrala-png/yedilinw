@@ -842,3 +842,13 @@ Object.assign(T["en-GB"], {
   notifTicket: "Your ticket has a reply", notifApp: "Your application has a reply", notifAccepted: "Your application was accepted", notifRejected: "Your application was rejected",
   yourAnswers: "Your answers", e_already: "You already applied for this role in the last 7 days"
 });
+Object.assign(T["tr"], {
+  penalties: "Ceza Duyuruları", penAll: "Tümü", pnWarn: "Uyarı", pnMute: "Mute", pnBan: "Ban", pnKick: "Kick", pnIpwarn: "IP Uyarı", pnIpmute: "IP Mute", pnIpban: "IP Ban",
+  penRecent: "Son Cezalar", penMine: "Benim Cezalarım", penNone: "Henüz kayıt yok.", penMineNone: "Hesabında uyarı, mute, ban veya kick kaydı yok. 🎉", penMineLogin: "Kendi cezalarını görmek için giriş yap.",
+  penReason: "Sebep", penBy: "Yetkili", penDur: "Süre", penActive: "Aktif", penEnded: "Bitti", penMore: "Daha fazla göster", penPerm: "Kalıcı", penLoadErr: "Ceza kayıtları şu an yüklenemedi."
+});
+Object.assign(T["en-GB"], {
+  penalties: "Punishments", penAll: "All", pnWarn: "Warning", pnMute: "Mute", pnBan: "Ban", pnKick: "Kick", pnIpwarn: "IP Warning", pnIpmute: "IP Mute", pnIpban: "IP Ban",
+  penRecent: "Recent Punishments", penMine: "My Punishments", penNone: "No records yet.", penMineNone: "Your account has no warnings, mutes, bans or kicks. 🎉", penMineLogin: "Log in to see your own punishments.",
+  penReason: "Reason", penBy: "Staff", penDur: "Duration", penActive: "Active", penEnded: "Ended", penMore: "Show more", penPerm: "Permanent", penLoadErr: "Punishment records could not be loaded right now."
+});
