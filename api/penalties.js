@@ -21,7 +21,7 @@ function row(r) {
     id: Number(r.id), type: r.type, player: r.player_name, actor: r.actor, reason: r.reason, category: r.category || "",
     duration: r.duration || "", permanent: !!r.permanent, at: new Date(r.created_at).getTime(), expires: exp,
     active: live && (r.type === "ban" || r.type === "mute" || r.type === "ipban" || r.type === "ipmute" || r.type === "warn" || r.type === "ipwarn"),
-    removedBy: r.removed_by || "",
+    removedBy: r.removed_by || "", removed: !!r.removed_at,
   };
 }
 
@@ -43,6 +43,22 @@ module.exports = async (req, res) => {
         [type, before]
       );
       return send(res, 200, { ok: true, items: rows.slice(0, 50).map(row), more: rows.length > 50 });
+    }
+
+    if (action === "stats") {
+      const sum = (rows) => {
+        const o = { warn: 0, mute: 0, ban: 0, kick: 0, total: 0 };
+        rows.forEach((r) => { if (o[r.t] !== undefined) { o[r.t] += Number(r.n); o.total += Number(r.n); } });
+        return o;
+      };
+      const all = await gq("SELECT replace(type, 'ip', '') AS t, count(*) AS n FROM yg_public_records GROUP BY 1");
+      const out = { ok: true, all: sum(all) };
+      const s = await readSession(req);
+      if (s) {
+        const m = await gq("SELECT replace(type, 'ip', '') AS t, count(*) AS n FROM yg_public_records WHERE lower(regexp_replace(player_name, '^\\.', '')) = $1 GROUP BY 1", [strip(s.realname)]);
+        out.mine = sum(m);
+      }
+      return send(res, 200, out);
     }
 
     if (action === "mine") {

@@ -852,3 +852,5 @@ Object.assign(T["en-GB"], {
   penRecent: "Recent Punishments", penMine: "My Punishments", penNone: "No records yet.", penMineNone: "Your account has no warnings, mutes, bans or kicks. 🎉", penMineLogin: "Log in to see your own punishments.",
   penReason: "Reason", penBy: "Staff", penDur: "Duration", penActive: "Active", penEnded: "Ended", penMore: "Show more", penPerm: "Permanent", penLoadErr: "Punishment records could not be loaded right now."
 });
+Object.assign(T["tr"], { penStats: "Genel İstatistik", penTotal: "Toplam ceza", penEnded: "Süresi doldu", penRemoved: "Kaldırıldı" });
+Object.assign(T["en-GB"], { penStats: "Overall Statistics", penTotal: "Total punishments", penEnded: "Expired", penRemoved: "Removed" });
