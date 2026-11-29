@@ -854,3 +854,5 @@ Object.assign(T["en-GB"], {
 });
 Object.assign(T["tr"], { penStats: "Genel İstatistik", penTotal: "Toplam ceza", penEnded: "Süresi doldu", penRemoved: "Kaldırıldı" });
 Object.assign(T["en-GB"], { penStats: "Overall Statistics", penTotal: "Total punishments", penEnded: "Expired", penRemoved: "Removed" });
+Object.assign(T["tr"], { logoutAsk: "Gerçekten hesabından çıkış yapmak istiyor musun?", logoutYes: "Evet, Çıkış Yap", cancelBtn: "İptal Et" });
+Object.assign(T["en-GB"], { logoutAsk: "Do you really want to log out of your account?", logoutYes: "Yes, Log Out", cancelBtn: "Cancel" });

@@ -524,8 +524,15 @@ function placeDd(dd, btn) {
 }
 $("#avBtn").onclick = function () { var o = $("#dd").hidden; show($("#dd"), o); show($("#ov"), o); if (o) placeDd($("#dd"), $("#avBtn")); };
 $("#ov").onclick = function () { show($("#dd"), false); show($("#ov"), false); };
+function doLogout(done) {
+  call("/api/auth", { action: "logout" }).then(function () { me = null; NOTIFS = []; renderBell(); show($("#dd"), false); show($("#ov"), false); renderBar(); route(true); if (done) done(); });
+}
 $("#logoutBtn").onclick = function () {
-  call("/api/auth", { action: "logout" }).then(function () { me = null; NOTIFS = []; renderBell(); show($("#dd"), false); show($("#ov"), false); renderBar(); route(true); });
+  show($("#dd"), false); show($("#ov"), false);
+  var m = modal(t("logout"));
+  m.body.appendChild(h("p", { text: t("logoutAsk"), style: "margin:6px 0 16px;line-height:1.5" }));
+  var yes = h("button", { class: "btn danger", type: "button", text: t("logoutYes"), onclick: function () { yes.disabled = true; doLogout(m.close); } });
+  m.body.appendChild(h("div", { class: "acts" }, [yes, h("button", { class: "btn ghost", type: "button", text: t("cancelBtn"), onclick: m.close })]));
 };
 $("#pwBtn").onclick = function () { show($("#dd"), false); show($("#ov"), false); pwModal(); };
 
