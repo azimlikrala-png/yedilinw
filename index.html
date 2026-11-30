@@ -1230,7 +1230,7 @@ function penRow(x, L) {
   var k = "pn" + x.type.charAt(0).toUpperCase() + x.type.slice(1), base = x.type.replace("ip", "");
   var dur = x.type === "kick" ? "" : (x.permanent ? T_("penPerm", L) : x.duration);
   return h("div", { class: "pen" }, [im, h("div", { class: "pb" }, [
-    h("div", { class: "l1" }, [h("span", { text: PLAIN(x.player) }), h("span", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [h("span", { class: "pill pn-" + base, text: T_(k, L) }), x.type === "kick" ? null : h("span", { class: "pill " + (x.active ? "open" : "closed"), text: T_(x.active ? "penActive" : (x.removed ? "penRemoved" : "penEnded"), L) })])]),
+    h("div", { class: "l1" }, [h("span", { text: x.player }), h("span", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [h("span", { class: "pill pn-" + base, text: T_(k, L) }), x.type === "kick" ? null : h("span", { class: "pill " + (x.active ? "open" : "closed"), text: T_(x.active ? "penActive" : (x.removed ? "penRemoved" : "penEnded"), L) })])]),
     h("div", { class: "l2" }, [h("b", { text: T_("penReason", L) + ": " }), x.reason]),
     h("div", { class: "l2" }, [h("b", { text: T_("penBy", L) + ": " }), x.actor + (dur ? "  ·  " : ""), dur ? h("b", { text: T_("penDur", L) + ": " }) : null, dur || null]),
     h("div", { class: "l2", text: fmt(x.at, L) })])]);
