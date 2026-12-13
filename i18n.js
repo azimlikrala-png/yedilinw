@@ -554,9 +554,9 @@ Q["en-US"] = Q["en-GB"];
 
 /* Başvuru formları: her rolün soru sırası */
 var FORMS = {
-  rehber: ["name", "age", "mc", "discord", "prior", "why_role_rehber", "hours", "fight", "staffargue", "ah", "tier", "welcome", "intro", "why_choose_rehber"],
-  moderator: ["name", "age", "mc", "discord", "hours", "prior", "why_role_moderator", "cheat_see", "argue", "insult", "staffviolate", "contribute", "why_choose_moderator", "friend", "unfair"],
-  asistan: ["name", "age", "mc", "discord", "hours", "prior", "why_role_asistan", "welcome", "info", "unknown", "argue", "cheat_suspect", "insult", "rules", "harass", "nomod", "abuse", "team", "ideas", "why_choose_asistan"]
+  rehber: ["name", "age", "mc", "discord", "prior", "why_role_rehber", "hours", "fight", "staffargue", "ah", "tier", "welcome", "intro", "why_choose_rehber", "device"],
+  moderator: ["name", "age", "mc", "discord", "hours", "prior", "why_role_moderator", "cheat_see", "argue", "insult", "staffviolate", "contribute", "why_choose_moderator", "friend", "unfair", "device"],
+  asistan: ["name", "age", "mc", "discord", "hours", "prior", "why_role_asistan", "welcome", "info", "unknown", "argue", "cheat_suspect", "insult", "rules", "harass", "nomod", "abuse", "team", "ideas", "why_choose_asistan", "device"]
 };
 
 /* Aktif oyuncu sayacı */
@@ -856,3 +856,16 @@ Object.assign(T["tr"], { penStats: "Genel İstatistik", penTotal: "Toplam ceza",
 Object.assign(T["en-GB"], { penStats: "Overall Statistics", penTotal: "Total punishments", penEnded: "Expired", penRemoved: "Removed" });
 Object.assign(T["tr"], { logoutAsk: "Gerçekten hesabından çıkış yapmak istiyor musun?", logoutYes: "Evet, Çıkış Yap", cancelBtn: "İptal Et" });
 Object.assign(T["en-GB"], { logoutAsk: "Do you really want to log out of your account?", logoutYes: "Yes, Log Out", cancelBtn: "Cancel" });
+
+Q["tr"].device = "Oyunu hangi cihazdan oynuyorsun? (PC, telefon, tablet, konsol...)";
+Q["en-GB"].device = "Which device do you play on? (PC, phone, tablet, console...)";
+Q["fr"].device = "Sur quel appareil joues-tu ? (PC, téléphone, tablette, console...)";
+Q["de"].device = "Auf welchem Gerät spielst du? (PC, Handy, Tablet, Konsole...)";
+Q["az"].device = "Oyunu hansı cihazdan oynayırsan? (PC, telefon, planşet, konsol...)";
+Q["ru"].device = "На каком устройстве ты играешь? (ПК, телефон, планшет, консоль...)";
+Q["ro"].device = "Pe ce dispozitiv joci? (PC, telefon, tabletă, consolă...)";
+Q["hi"].device = "आप किस डिवाइस से खेलते हैं? (पीसी, फोन, टैबलेट, कंसोल...)";
+Q["ar"].device = "على أي جهاز تلعب؟ (كمبيوتر، هاتف، جهاز لوحي، منصة ألعاب...)";
+Q["it"].device = "Da quale dispositivo giochi? (PC, telefono, tablet, console...)";
+Q["es"].device = "¿Desde qué dispositivo juegas? (PC, móvil, tableta, consola...)";
+Q["pt"].device = "Em que dispositivo você joga? (PC, celular, tablet, console...)";

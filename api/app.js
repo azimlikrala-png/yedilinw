@@ -1,7 +1,7 @@
 const { q, readSession, send, fail, limited, expireTickets, purgeOld, deleteTickets, notify, PURGE_AFTER, OWNERS, dropAccessCache } = require("../lib/common");
 
 const CATS = ["account", "report", "bug", "ban", "suggest", "other"];
-const ROLES = { rehber: 14, moderator: 15, asistan: 20 }; // soru sayıları
+const ROLES = { rehber: 15, moderator: 16, asistan: 21 }; // soru sayıları
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_FILES = 5;
 const KINDS = { jpg: "image", jpeg: "image", png: "image", webp: "image", gif: "image", mp4: "video", webm: "video", mov: "video" };

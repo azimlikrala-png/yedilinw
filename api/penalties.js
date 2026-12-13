@@ -36,10 +36,12 @@ module.exports = async (req, res) => {
     if (limited("pen:" + ip, 60, 60 * 1000)) return fail(res, 429, "rate", "Çok fazla istek");
 
     if (action === "list") {
-      const type = TYPES.includes(b.type) ? b.type : null;
+      // "ban" IP banlarını da kapsar; "ipban" sadece IP banlar
+      const GROUPS = { warn: ["warn", "ipwarn"], mute: ["mute", "ipmute"], ban: ["ban", "ipban"] };
+      const type = GROUPS[b.type] || (TYPES.includes(b.type) ? [b.type] : null);
       const before = Math.max(0, parseInt(b.before, 10) || 0); // sayfalama: bu id'den eskiler
       const rows = await gq(
-        "SELECT " + COLS + " FROM yg_public_records WHERE ($1::text IS NULL OR type = $1) AND ($2::bigint = 0 OR id < $2) ORDER BY id DESC LIMIT 51",
+        "SELECT " + COLS + " FROM yg_public_records WHERE ($1::text[] IS NULL OR type = ANY($1::text[])) AND ($2::bigint = 0 OR id < $2) ORDER BY id DESC LIMIT 51",
         [type, before]
       );
       return send(res, 200, { ok: true, items: rows.slice(0, 50).map(row), more: rows.length > 50 });

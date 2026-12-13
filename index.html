@@ -1064,7 +1064,7 @@ function renderApply() {
   box.appendChild(h("div", { class: "bar" }, [h("h3", { text: t(ROLE_INFO[ap.role][0]) }), h("button", { class: "btn sm ghost", type: "button", text: "← " + t("back"), onclick: function () { ap.role = ""; renderApply(); } })]));
   var form = h("form", { class: "card" });
   keys.forEach(function (k, i) {
-    var short = ["name", "age", "mc", "discord", "hours"].indexOf(k) >= 0;
+    var short = ["name", "age", "mc", "discord", "hours", "device"].indexOf(k) >= 0;
     var el = h(short ? "input" : "textarea", { maxlength: short ? "100" : "1500", style: short ? "" : "min-height:90px" });
     el.value = ap.vals[k] || "";
     el.oninput = function () { ap.vals[k] = el.value; };
@@ -1281,7 +1281,7 @@ function statBox(st, L) {
 function renderPenalties() {
   var box = $("#penBody"), L = lang;
   box.textContent = "";
-  var chips = h("div", { class: "tabbar" }, ["", "warn", "mute", "ban", "kick"].map(function (ty) {
+  var chips = h("div", { class: "tabbar" }, ["", "warn", "mute", "ban", "ipban", "kick"].map(function (ty) {
     return h("button", { type: "button", class: pen.type === ty ? "on" : "", text: ty ? T_("pn" + ty.charAt(0).toUpperCase() + ty.slice(1), L) : T_("penAll", L), onclick: function () { pen.type = ty; renderPenalties(); } });
   }));
   var list = h("div"), moreBox = h("div", { style: "text-align:center" });
