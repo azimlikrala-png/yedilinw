@@ -1,4 +1,4 @@
-const { q, readSession, send, fail, limited, expireTickets, purgeOld, deleteTickets, notify, PURGE_AFTER } = require("../lib/common");
+const { q, readSession, send, fail, limited, expireTickets, purgeOld, deleteTickets, notify, PURGE_AFTER, OWNERS, dropAccessCache } = require("../lib/common");
 
 const CATS = ["account", "report", "bug", "ban", "suggest", "other"];
 const ROLES = { rehber: 14, moderator: 15, asistan: 20 }; // soru sayıları
@@ -42,6 +42,37 @@ module.exports = async (req, res) => {
 
     const s = await readSession(req);
     if (!s) return fail(res, 401, "auth", "Önce giriş yapmalısın");
+
+    // ---- Yetkili panel erişimi (sadece kurucular) ----
+    if (action === "access.list") {
+      if (!s.owner) return fail(res, 403, "forbidden", "Yetkin yok");
+      const rows = await q("SELECT username, realname, added_by, created_at FROM yn_panel_access ORDER BY created_at");
+      return send(res, 200, {
+        ok: true,
+        owners: ["geckocraft88117", ".alemdeVENOM"],
+        items: rows.map((r) => ({ name: r.realname, key: r.username, by: r.added_by, at: num(r.created_at) })),
+      });
+    }
+    if (action === "access.add") {
+      if (!s.owner) return fail(res, 403, "forbidden", "Yetkin yok");
+      const key = text(b.name, 40).toLowerCase();
+      if (!/^\.?[a-z0-9_]{3,16}$/.test(key)) return fail(res, 400, "bad_input", "Geçersiz oyuncu adı");
+      if (OWNERS.includes(key)) return fail(res, 409, "state", "Bu hesap zaten kurucu");
+      const acc = await require("../lib/authme").getAccount(key);
+      if (!acc) return fail(res, 404, "no_user", "Bu isimde bir hesap bulunamadı");
+      const ins = await q("INSERT INTO yn_panel_access (username, realname, added_by, created_at) VALUES ($1, $2, $3, $4) ON CONFLICT (username) DO NOTHING RETURNING username", [key, acc.realname || key, s.realname, Date.now()]);
+      dropAccessCache(key);
+      if (!ins.length) return fail(res, 409, "state", "Bu oyuncunun zaten erişimi var");
+      return send(res, 200, { ok: true });
+    }
+    if (action === "access.remove") {
+      if (!s.owner) return fail(res, 403, "forbidden", "Yetkin yok");
+      const key = text(b.name, 40).toLowerCase();
+      if (OWNERS.includes(key)) return fail(res, 409, "state", "Kurucuların erişimi kaldırılamaz");
+      await q("DELETE FROM yn_panel_access WHERE username = $1", [key]);
+      dropAccessCache(key);
+      return send(res, 200, { ok: true });
+    }
 
     // ---- Duyuru yönetimi (sadece yetkililer) ----
     if (action === "ann.create") {

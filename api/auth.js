@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
       const sec = await dbq("SELECT twofa FROM yn_security WHERE username = $1", [acc.username]);
       return send(res, 200, {
         ok: true,
-        user: { realname: s.realname, staff: STAFF.includes(String(s.username).toLowerCase()), email: acc.email ? A.maskEmail(acc.email) : null, twofa: !!(sec.length && sec[0].twofa) },
+        user: { realname: s.realname, staff: s.staff, owner: s.owner, email: acc.email ? A.maskEmail(acc.email) : null, twofa: !!(sec.length && sec[0].twofa) },
       });
     }
     if (action === "logout") {

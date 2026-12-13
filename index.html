@@ -285,11 +285,6 @@ form{text-align:start}
         <div class="name">geckocraft88117</div>
       </div>
       <div class="card member">
-        <img class="skin" data-skin="Eren_6331" alt="Eren_6331">
-        <span class="role admin" data-i18n="roleAdmin"></span>
-        <div class="name">Eren_6331</div>
-      </div>
-      <div class="card member">
         <img class="skin" data-skin=".alemdeVENOM" alt=".alemdeVENOM">
         <span class="role gelistirici" data-i18n="roleDev"></span>
         <div class="name">.alemdeVENOM</div>
@@ -1100,7 +1095,7 @@ function renderPanel() {
   if (!gate(box, L)) return;
   box.textContent = "";
   if (!me.staff) return box.appendChild(h("div", { class: "msg", text: "Bu sayfaya erişim yetkin yok." }));
-  var tabs = h("div", { class: "tabbar" }, [["tickets", "🎫 Talepler"], ["apps", "📝 Başvurular"], ["ann", "📢 Duyurular"]].map(function (x) {
+  var tabs = h("div", { class: "tabbar" }, [["tickets", "🎫 Talepler"], ["apps", "📝 Başvurular"], ["ann", "📢 Duyurular"]].concat(me.owner ? [["access", "🔑 Erişim"]] : []).map(function (x) {
     return h("button", { type: "button", class: pn.tab === x[0] ? "on" : "", text: x[1], onclick: function () { pn.tab = x[0]; pn.ticket = 0; pn.app = 0; renderPanel(); } });
   }));
   box.appendChild(tabs);
@@ -1123,7 +1118,8 @@ function renderPanel() {
         body.appendChild(appRow(x, L, function () { pn.app = x.id; renderPanel(); }));
       });
     });
-  } else annPanel(body);
+  } else if (pn.tab === "access" && me.owner) accessPanel(body);
+  else annPanel(body);
 }
 function appRow(x, L, onclick) {
   var st = ST[x.status] || ST.pending;
@@ -1190,6 +1186,46 @@ function appView(box, id, o) {
   }
   load(); clearPoll();
   pollTimer = setInterval(function () { if (!box.isConnected) return clearPoll(); if (!document.hidden) load(); }, 20000);
+}
+function accessPanel(body) {
+  var inp = h("input", { maxlength: "20", placeholder: "Oyuncu adı (Bedrock ise başında . ile)", autocapitalize: "off", autocomplete: "off" });
+  var msg = h("div", { class: "msg", hidden: "hidden" });
+  var btn = h("button", { class: "btn", type: "submit", text: "İzin Ver" });
+  var list = h("div", { style: "margin-top:20px" });
+  function refresh() {
+    call("/api/app", { action: "access.list" }).then(function (r) {
+      if (lostAuth(r)) return;
+      list.textContent = "";
+      if (!r.ok) return list.appendChild(h("div", { class: "msg", text: (r.d && r.d.error) || "Liste yüklenemedi" }));
+      list.appendChild(h("h3", { text: "Yetkili panel erişimi olanlar", style: "margin-bottom:10px" }));
+      r.d.owners.forEach(function (n) {
+        var im = h("img", { alt: "" }); skinImg(im, n, 64);
+        list.appendChild(h("div", { class: "pen" }, [im, h("div", { class: "pb" }, [h("div", { class: "l1" }, [h("span", { text: n }), h("span", { class: "pill open", text: "Kurucu" })]), h("div", { class: "l2", text: "Erişimi kaldırılamaz" })])]));
+      });
+      r.d.items.forEach(function (x) {
+        var im = h("img", { alt: "" }); skinImg(im, x.name, 64);
+        list.appendChild(h("div", { class: "pen" }, [im, h("div", { class: "pb" }, [
+          h("div", { class: "l1" }, [h("span", { text: x.name }), h("button", { class: "btn sm danger", type: "button", text: "Erişimi Kaldır", onclick: function () {
+            if (!confirm(x.name + " oyuncusunun yetkili panel erişimi kaldırılsın mı?")) return;
+            call("/api/app", { action: "access.remove", name: x.key }).then(function (r2) { if (!lostAuth(r2)) refresh(); });
+          } })]),
+          h("div", { class: "l2", text: "Ekleyen: " + x.by + " · " + fmt(x.at, "tr") })])]));
+      });
+      if (!r.d.items.length) list.appendChild(h("div", { class: "empty2", text: "Henüz başka kimseye erişim verilmedi." }));
+    });
+  }
+  body.appendChild(h("form", { class: "card", onsubmit: function (e) {
+    e.preventDefault(); note(msg, "");
+    if (!inp.value.trim()) return;
+    btn.disabled = true;
+    call("/api/app", { action: "access.add", name: inp.value }).then(function (r) {
+      btn.disabled = false;
+      if (lostAuth(r)) return;
+      if (!r.ok) return note(msg, (r.d && r.d.error) || "Hata");
+      note(msg, "Erişim verildi.", true); inp.value = ""; refresh();
+    });
+  } }, [field("Yetkili panele erişim verilecek oyuncu", inp, "Oyuncunun sitede hesabı olmalı."), msg, btn]));
+  body.appendChild(list); refresh();
 }
 function annPanel(body) {
   var ti = h("input", { maxlength: "100", placeholder: "Başlık" });
