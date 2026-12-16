@@ -871,3 +871,5 @@ Q["es"].device = "¿Desde qué dispositivo juegas? (PC, móvil, tableta, consola
 Q["pt"].device = "Em que dispositivo você joga? (PC, celular, tablet, console...)";
 Object.assign(T["tr"], { liveMap: "Canlı Harita" });
 Object.assign(T["en-GB"], { liveMap: "Live Map" });
+Object.assign(T["tr"], { liveMap: "Towny Canlı Harita", dcRequired: "DİSCORD GEREKLİ! Discord hesabın yoksa başvurun kabul edilmez." });
+Object.assign(T["en-GB"], { liveMap: "Towny Live Map", dcRequired: "DISCORD REQUIRED! Applications without a Discord account will not be accepted." });
