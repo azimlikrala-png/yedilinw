@@ -203,6 +203,7 @@ form{text-align:start}
             <option value="#/destek" data-i18n="support"></option>
             <option value="#/basvuru" data-i18n="apply"></option>
             <option value="#/ceza-duyurulari" data-i18n="penalties"></option>
+            <option value="#/harita" data-i18n="liveMap"></option>
           </select>
         </label>
         <label class="sel has-ic"><span class="ic">🌐</span><select id="langSel"></select></label>
@@ -300,6 +301,10 @@ form{text-align:start}
   <main id="page-penalties" hidden>
     <h2 class="title" style="margin-top:8px" data-i18n="penalties"></h2>
     <div class="wrap" id="penBody"></div>
+  </main>
+
+  <main id="page-map" hidden style="padding:0">
+    <div id="mapBody"></div>
   </main>
 
   <main id="page-apply" hidden>
@@ -410,7 +415,7 @@ function applyTheme(th) {
 })();
 
 /* ============ SAYFALAR ============ */
-var PAGES = { "#/": "page-home", "#/yetkililer": "page-staff", "#/destek": "page-support", "#/basvuru": "page-apply", "#/panel": "page-panel", "#/ceza-duyurulari": "page-penalties" };
+var PAGES = { "#/": "page-home", "#/yetkililer": "page-staff", "#/destek": "page-support", "#/basvuru": "page-apply", "#/panel": "page-panel", "#/ceza-duyurulari": "page-penalties", "#/harita": "page-map" };
 function route(keep) {
   clearPoll();
   var hs = PAGES[location.hash] ? location.hash : "#/";
@@ -421,6 +426,7 @@ function route(keep) {
   else if (hs === "#/basvuru") renderApply();
   else if (hs === "#/panel") renderPanel();
   else if (hs === "#/ceza-duyurulari") renderPenalties();
+  else if (hs === "#/harita") renderMap();
 }
 window.addEventListener("hashchange", function () { route(false); });
 $("#pageSel").onchange = function () { location.hash = $("#pageSel").value; };
@@ -1259,6 +1265,19 @@ function annPanel(body) {
   } }, [field("Başlık", ti), field("Metin", tx), msg, btn]));
   body.appendChild(list); refresh();
 }
+
+/* ============ CANLI HARİTA (ayrı projede, iframe) ============ */
+function renderMap() {
+  var box = $("#mapBody");
+  var hh = document.querySelector("header").offsetHeight || 64;
+  if (!box.firstChild) {
+    box.appendChild(h("iframe", { src: "https://yedili-harita.vercel.app", title: "Canlı Harita", allow: "clipboard-write", style: "display:block;width:100%;border:0" }));
+  }
+  var f = box.firstChild;
+  f.style.height = "calc(100vh - " + hh + "px)";
+  f.style.height = "calc(100dvh - " + hh + "px)";
+}
+window.addEventListener("resize", function () { if (location.hash === "#/harita") renderMap(); });
 
 /* ============ CEZA DUYURULARI ============ */
 var pen = { type: "", items: [], more: false, mine: null };

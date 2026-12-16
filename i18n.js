@@ -869,3 +869,5 @@ Q["ar"].device = "على أي جهاز تلعب؟ (كمبيوتر، هاتف، �
 Q["it"].device = "Da quale dispositivo giochi? (PC, telefono, tablet, console...)";
 Q["es"].device = "¿Desde qué dispositivo juegas? (PC, móvil, tableta, consola...)";
 Q["pt"].device = "Em que dispositivo você joga? (PC, celular, tablet, console...)";
+Object.assign(T["tr"], { liveMap: "Canlı Harita" });
+Object.assign(T["en-GB"], { liveMap: "Live Map" });
