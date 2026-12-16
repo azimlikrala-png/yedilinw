@@ -1289,9 +1289,12 @@ function renderMap() {
   var box = $("#mapBody");
   var hh = document.querySelector("header").offsetHeight || 64;
   if (!box.firstChild) {
-    box.appendChild(h("iframe", { src: "https://yedili-harita.vercel.app", title: "Towny Canlı Harita", allow: "clipboard-write", style: "display:block;width:100%;border:0" }));
+    box.appendChild(h("iframe", { title: "Towny Canlı Harita", allow: "clipboard-write", style: "display:block;width:100%;border:0" }));
   }
   var f = box.firstChild;
+  f.title = t("liveMap");
+  var want = "https://yedili-harita.vercel.app/?lang=" + encodeURIComponent(lang.slice(0, 2));
+  if (f.getAttribute("data-src") !== want) { f.setAttribute("data-src", want); f.src = want; }
   f.style.height = "calc(100vh - " + hh + "px)";
   f.style.height = "calc(100dvh - " + hh + "px)";
 }

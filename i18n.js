@@ -873,3 +873,18 @@ Object.assign(T["tr"], { liveMap: "Canlı Harita" });
 Object.assign(T["en-GB"], { liveMap: "Live Map" });
 Object.assign(T["tr"], { liveMap: "Towny Canlı Harita", dcRequired: "DİSCORD GEREKLİ! Discord hesabın yoksa başvurun kabul edilmez." });
 Object.assign(T["en-GB"], { liveMap: "Towny Live Map", dcRequired: "DISCORD REQUIRED! Applications without a Discord account will not be accepted." });
+(function () {
+  var M = {
+    fr: ["Carte en direct Towny", "DISCORD OBLIGATOIRE ! Sans compte Discord, ta candidature ne sera pas acceptée."],
+    de: ["Towny Live-Karte", "DISCORD ERFORDERLICH! Ohne Discord-Konto wird deine Bewerbung nicht akzeptiert."],
+    az: ["Towny Canlı Xəritə", "DISCORD LAZIMDIR! Discord hesabın yoxdursa müraciətin qəbul edilməyəcək."],
+    ru: ["Живая карта Towny", "НУЖЕН DISCORD! Без аккаунта Discord заявка не будет принята."],
+    ro: ["Hartă live Towny", "DISCORD OBLIGATORIU! Fără cont Discord, aplicația ta nu va fi acceptată."],
+    hi: ["Towny लाइव मैप", "डिस्कॉर्ड ज़रूरी है! डिस्कॉर्ड अकाउंट के बिना आपका आवेदन स्वीकार नहीं किया जाएगा।"],
+    ar: ["خريطة Towny المباشرة", "ديسكورد مطلوب! لن يتم قبول طلبك بدون حساب ديسكورد."],
+    it: ["Mappa live Towny", "DISCORD OBBLIGATORIO! Senza un account Discord la tua candidatura non verrà accettata."],
+    es: ["Mapa en vivo Towny", "¡DISCORD OBLIGATORIO! Sin cuenta de Discord tu solicitud no será aceptada."],
+    pt: ["Mapa ao vivo Towny", "DISCORD OBRIGATÓRIO! Sem conta do Discord sua candidatura não será aceita."]
+  };
+  Object.keys(M).forEach(function (l) { if (T[l]) { T[l].liveMap = M[l][0]; T[l].dcRequired = M[l][1]; } });
+})();
