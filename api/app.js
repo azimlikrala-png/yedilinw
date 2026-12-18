@@ -206,12 +206,34 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
+    // ---- Başvuru sınırı: her yetki için "aranan" sayısı (0 = başvurular kapalı) ----
+    if (action === "app.info") {
+      const w = await q("SELECT role, wanted FROM yn_app_limits");
+      const c = await q("SELECT role, count(*) AS n FROM yn_applications WHERE status = 'pending' GROUP BY role");
+      const out = {};
+      Object.keys(ROLES).forEach((r) => {
+        const a = w.find((x) => x.role === r), b2 = c.find((x) => x.role === r);
+        out[r] = { wanted: a ? Number(a.wanted) : 0, pending: b2 ? Number(b2.n) : 0 };
+      });
+      return send(res, 200, { ok: true, roles: out });
+    }
+    if (action === "limit.set") {
+      if (!s.staff) return fail(res, 403, "forbidden", "Yetkin yok");
+      const role = String(b.role || "");
+      const n = parseInt(b.wanted, 10);
+      if (!ROLES[role] || !(n >= 0 && n <= 99)) return fail(res, 400, "bad_input", "Geçersiz istek");
+      await q("INSERT INTO yn_app_limits (role, wanted, updated_by, updated_at) VALUES ($1, $2, $3, $4) ON CONFLICT (role) DO UPDATE SET wanted = $2, updated_by = $3, updated_at = $4", [role, n, s.realname, Date.now()]);
+      return send(res, 200, { ok: true });
+    }
+
     // ---- Yetkili başvuruları ----
     if (action === "app.submit") {
       const role = String(b.role || "");
       if (!ROLES[role] || !Array.isArray(b.answers) || b.answers.length !== ROLES[role]) return fail(res, 400, "bad_input", "Geçersiz istek");
       const answers = b.answers.map((a) => text(a, 1500));
       for (let i = 1; i < answers.length; i++) if (!answers[i]) return fail(res, 400, "bad_input", "Tüm zorunlu soruları yanıtla");
+      const lim = await q("SELECT wanted FROM yn_app_limits WHERE role = $1", [role]);
+      if (!lim.length || Number(lim[0].wanted) <= 0) return fail(res, 409, "role_closed", "Bu yetki için şu an başvurular kapalı");
       if (limited("ap:" + s.username, 3, 24 * 60 * 60 * 1000)) return fail(res, 429, "rate", "Çok fazla deneme");
       await purgeOld();
       const now = Date.now();

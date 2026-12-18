@@ -888,3 +888,5 @@ Object.assign(T["en-GB"], { liveMap: "Towny Live Map", dcRequired: "DISCORD REQU
   };
   Object.keys(M).forEach(function (l) { if (T[l]) { T[l].liveMap = M[l][0]; T[l].dcRequired = M[l][1]; } });
 })();
+Object.assign(T["tr"], { wantedLbl: "Aranan", applicantsLbl: "Başvuran kişi", roleClosed: "Şu an bu yetki için başvurular kapalı.", e_role_closed: "Şu an bu yetki için başvurular kapalı." });
+Object.assign(T["en-GB"], { wantedLbl: "Wanted", applicantsLbl: "Applicants", roleClosed: "Applications for this role are currently closed.", e_role_closed: "Applications for this role are currently closed." });
