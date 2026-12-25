@@ -890,3 +890,5 @@ Object.assign(T["en-GB"], { liveMap: "Towny Live Map", dcRequired: "DISCORD REQU
 })();
 Object.assign(T["tr"], { wantedLbl: "Aranan", applicantsLbl: "Başvuran kişi", roleClosed: "Şu an bu yetki için başvurular kapalı.", e_role_closed: "Şu an bu yetki için başvurular kapalı." });
 Object.assign(T["en-GB"], { wantedLbl: "Wanted", applicantsLbl: "Applicants", roleClosed: "Applications for this role are currently closed.", e_role_closed: "Applications for this role are currently closed." });
+Object.assign(T["tr"], { modeMini: "Bedwars, Skywars ve OneBlock oyun modları burada.", modePvp: "Kendini PVP'de geliştirmek istiyorsan PVPBOT sunucusuna gir." });
+Object.assign(T["en-GB"], { modeMini: "Bedwars, Skywars and OneBlock game modes live here.", modePvp: "Want to improve your PVP skills? Join the PVPBOT server." });
