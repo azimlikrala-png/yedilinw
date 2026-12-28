@@ -24,11 +24,13 @@ public final class YediliClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         cfg = Config.load();
+        Cosmetics.init();
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("yediliclient", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.yediliclient.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.yediliclient.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, cat));
 
         ClientTickEvents.END_CLIENT_TICK.register(YediliClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(Cosmetics::onTick);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("yediliclient", "hud"),
             (graphics, tickCounter) -> renderHud(graphics));
     }
