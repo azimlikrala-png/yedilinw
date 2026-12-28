@@ -1,5 +1,5 @@
 // Launcher için giriş API'si: launcher veritabanına bağlanmaz, sadece bu adrese JSON gönderir.
-// İstek:  POST /api/launcher   { "action": "login" | "login2" | "register" | "session" | "logout", ... }
+// İstek:  POST /api/launcher   { "action": "login" | "login2" | "login2.resend" | "register" | "session" | "logout", ... }
 // Yanıt:  { ok:true, ... }  veya  { ok:false, code:"...", error:"..." }
 const A = require("../lib/authme");
 const { q } = require("../lib/common");
@@ -95,6 +95,18 @@ module.exports = async (req, res) => {
       if (!v.ok) return fail(res, 401, "Kod hatalı veya süresi dolmuş", v.error || "bad_code");
       const u = { username: String(acc.username).toLowerCase(), realname: acc.realname };
       return send(res, 200, { ok: true, token: await makeToken(u), user: userOut(u) });
+    }
+
+    // Kod gelmediyse yeniden gönder (60 saniyede bir)
+    if (action === "login2.resend") {
+      const t = await A.readToken(body.ticket, "login2");
+      if (!t) return fail(res, 401, "Süre doldu, tekrar giriş yap", "expired");
+      const acc = await A.getAccount(t.u);
+      if (!acc || !acc.email) return fail(res, 401, "Hesap bulunamadı", "auth");
+      const r = await issueCode({ owner: acc.username, purpose: "login2", email: acc.email, lang: String(body.lang || "tr").slice(0, 8) });
+      if (r.error === "wait") return fail(res, 429, "Yeni kod için biraz bekle", "wait");
+      if (r.error) return fail(res, r.error === "rate" ? 429 : 503, "Kod gönderilemedi", r.error === "rate" ? "rate" : "mail_fail");
+      return send(res, 200, { ok: true, to: A.maskEmail(acc.email) });
     }
 
     if (action === "register") {
