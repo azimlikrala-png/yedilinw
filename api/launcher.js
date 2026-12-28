@@ -5,6 +5,7 @@ const A = require("../lib/authme");
 const { q } = require("../lib/common");
 const { issueCode, verifyCode } = require("../lib/codes");
 const { neon } = require("@neondatabase/serverless");
+const crypto = require("node:crypto");
 
 const TOKEN_MINUTES = 60 * 24 * 30; // 30 gün
 const send = (res, status, obj) => res.status(status).json(obj);
@@ -16,6 +17,8 @@ function ensure() {
   if (!ready) {
     ready = q("CREATE TABLE IF NOT EXISTS yn_launcher_rl (k text NOT NULL, t bigint NOT NULL)")
       .then(() => q("CREATE INDEX IF NOT EXISTS yn_launcher_rl_k ON yn_launcher_rl (k, t)"))
+      .then(() => q("CREATE TABLE IF NOT EXISTS yn_join_tickets (id bigserial PRIMARY KEY, name text NOT NULL, ip text NOT NULL, exp bigint NOT NULL, used boolean NOT NULL DEFAULT false)"))
+      .then(() => q("CREATE INDEX IF NOT EXISTS yn_join_tickets_n ON yn_join_tickets (name, exp)"))
       .catch((e) => { ready = null; throw e; });
   }
   return ready;
@@ -48,6 +51,14 @@ async function badge(on, realname) {
     return false;
   }
 }
+const normIp = (ip) => String(ip || "").trim().toLowerCase().replace(/^::ffff:/, "");
+const TICKET_SECONDS = 120;
+function secretOk(given) {
+  const want = process.env.LAUNCHER_JOIN_SECRET || "";
+  if (want.length < 16) return false;
+  const a = Buffer.from(String(given || "")), b = Buffer.from(want);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 const userOut = (u) => ({ username: u.username, realname: u.realname });
 
 module.exports = async (req, res) => {
@@ -70,6 +81,25 @@ module.exports = async (req, res) => {
       const acc = await A.getAccount(t.u);
       if (!acc) return fail(res, 401, "Hesap bulunamadı", "auth");
       return send(res, 200, { ok: true, user: userOut({ username: String(acc.username).toLowerCase(), realname: acc.realname }) });
+    }
+    // Sunucu eklentisi: "bu oyuncu bu IP'den launcher ile mi giriyor?" (bilet tek kullanımlık, 2 dakika geçerli)
+    if (action === "join.check") {
+      if (!secretOk(body.secret)) return fail(res, 403, "Yetkisiz", "forbidden");
+      const name = String(body.name || "").toLowerCase();
+      const ip = normIp(body.ip);
+      if (!/^\.?[a-z0-9_]{3,16}$/.test(name) || !ip) return send(res, 200, { ok: true, allow: false });
+      const r = await q("UPDATE yn_join_tickets SET used = true WHERE id = (SELECT id FROM yn_join_tickets WHERE name = $1 AND ip = $2 AND used = false AND exp > $3 ORDER BY id DESC LIMIT 1) AND used = false RETURNING id", [name, ip, Date.now()]);
+      return send(res, 200, { ok: true, allow: r.length === 1 });
+    }
+    // Launcher, Yedili sunucusuna girmeden hemen önce bilet alır
+    if (action === "join.ticket") {
+      const t = await A.readToken(body.token, "launcher");
+      if (!t) return fail(res, 401, "Oturum geçersiz, tekrar giriş yap", "auth");
+      const mc = String(body.mcName || "").toLowerCase();
+      if (mc !== String(t.u).toLowerCase()) return fail(res, 409, "Minecraft adın Yedili hesabınla aynı değil, otomatik giriş yapılamaz", "name_mismatch");
+      await q("DELETE FROM yn_join_tickets WHERE exp < $1", [Date.now() - 600000]);
+      await q("INSERT INTO yn_join_tickets (name, ip, exp) VALUES ($1, $2, $3)", [mc, normIp(ip), Date.now() + TICKET_SECONDS * 1000]);
+      return send(res, 200, { ok: true });
     }
     // Launcher açık: rozeti 5 dakika uzat (launcher 2 dakikada bir gönderir)
     if (action === "heartbeat") {
