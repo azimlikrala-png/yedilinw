@@ -38,7 +38,7 @@ const BADGE_SECONDS = 300;
 let _lp = null;
 async function badge(on, realname) {
   try {
-    if (!process.env.LUCKPERMS_DATABASE_URL || !realname) return false;
+    if (!process.env.LUCKPERMS_DATABASE_URL || !realname || String(realname).startsWith(".")) return false; // Bedrock adları rozet almaz
     if (!_lp) _lp = neon(process.env.LUCKPERMS_DATABASE_URL);
     if (on) await _lp.query("SELECT yn_launcher_beat($1, $2)", [String(realname), Math.floor(Date.now() / 1000) + BADGE_SECONDS]);
     else await _lp.query("SELECT yn_launcher_off($1)", [String(realname)]);
@@ -139,7 +139,7 @@ module.exports = async (req, res) => {
 
     if (action === "register") {
       const username = String(body.username || "").trim();
-      if (!A.USERNAME_RE.test(username)) return fail(res, 400, "Kullanıcı adı 4-16 karakter olmalı; harf, rakam ve _ kullanılabilir", "bad_user");
+      if (!/^[A-Za-z0-9_]{4,16}$/.test(username)) return fail(res, 400, "Kullanıcı adı 4-16 karakter olmalı; harf, rakam ve _ kullanılabilir (launcher sadece Java içindir)", "bad_user");
       const email = A.cleanEmail(body.email);
       if (!email) return fail(res, 400, "Geçerli bir e-posta yaz", "bad_email");
       if (password.length < 8) return fail(res, 400, "Şifre en az 8 karakter olmalı", "short_pw");
