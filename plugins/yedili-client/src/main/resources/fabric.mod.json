@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "yediliclient",
+  "version": "${version}",
+  "name": "YediliClient",
+  "description": "YediliNETWORK istemci modu: kendi ayar ekranı, koordinat/FPS göstergesi, FOV ve video ayarları, zoom.",
+  "authors": ["YediliNETWORK"],
+  "environment": "client",
+  "entrypoints": { "client": ["net.yedili.client.YediliClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
