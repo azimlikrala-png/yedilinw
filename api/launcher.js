@@ -4,6 +4,7 @@
 const A = require("../lib/authme");
 const { q } = require("../lib/common");
 const { issueCode, verifyCode } = require("../lib/codes");
+const { neon } = require("@neondatabase/serverless");
 
 const TOKEN_MINUTES = 60 * 24 * 30; // 30 gün
 const send = (res, status, obj) => res.status(status).json(obj);
@@ -31,6 +32,22 @@ async function mark(key) {
 async function makeToken(u) {
   return A.signToken({ k: "launcher", u: u.username, n: u.realname }, TOKEN_MINUTES);
 }
+// Rozet: launcher açıkken LuckPerms'e kısa süreli "yedili.launcher" izni yazılır (TAB'da logo göstermek için).
+// Site yalnızca iki fonksiyonu çalıştırabilen kısıtlı bir veritabanı rolü kullanır.
+const BADGE_SECONDS = 300;
+let _lp = null;
+async function badge(on, realname) {
+  try {
+    if (!process.env.LUCKPERMS_DATABASE_URL || !realname) return false;
+    if (!_lp) _lp = neon(process.env.LUCKPERMS_DATABASE_URL);
+    if (on) await _lp.query("SELECT yn_launcher_beat($1, $2)", [String(realname), Math.floor(Date.now() / 1000) + BADGE_SECONDS]);
+    else await _lp.query("SELECT yn_launcher_off($1)", [String(realname)]);
+    return true;
+  } catch (e) {
+    console.error("[launcher-badge]", e && e.message ? e.message : "hata");
+    return false;
+  }
+}
 const userOut = (u) => ({ username: u.username, realname: u.realname });
 
 module.exports = async (req, res) => {
@@ -54,8 +71,19 @@ module.exports = async (req, res) => {
       if (!acc) return fail(res, 401, "Hesap bulunamadı", "auth");
       return send(res, 200, { ok: true, user: userOut({ username: String(acc.username).toLowerCase(), realname: acc.realname }) });
     }
-    // Çıkış: anahtar sunucuda tutulmaz, launcher kendi kopyasını siler
-    if (action === "logout") return send(res, 200, { ok: true });
+    // Launcher açık: rozeti 5 dakika uzat (launcher 2 dakikada bir gönderir)
+    if (action === "heartbeat") {
+      const t = await A.readToken(body.token, "launcher");
+      if (!t) return fail(res, 401, "Oturum geçersiz, tekrar giriş yap", "auth");
+      await badge(true, t.n || t.u);
+      return send(res, 200, { ok: true });
+    }
+    // Çıkış: anahtar sunucuda tutulmaz, launcher kendi kopyasını siler; rozet hemen kalkar
+    if (action === "logout") {
+      const t = await A.readToken(body.token, "launcher");
+      if (t) await badge(false, t.n || t.u);
+      return send(res, 200, { ok: true });
+    }
 
     if ((await count("ip:" + ip, 600000)) >= 40) return fail(res, 429, "Çok fazla deneme yaptın, biraz bekle", "rate");
     await mark("ip:" + ip);
