@@ -1,0 +1,452 @@
+[
+ {
+  "id": "halo_gumus",
+  "name": "Gümüş Hale",
+  "slot": "head",
+  "shape": "halo",
+  "particle": "minecraft:end_rod",
+  "rarity": "Ücretsiz",
+  "price": 0,
+  "free": true
+ },
+ {
+  "id": "halo_altin",
+  "name": "Altın Hale",
+  "slot": "head",
+  "shape": "halo",
+  "particle": "dust:ffd21f",
+  "rarity": "Efsanevi",
+  "price": 1500,
+  "free": false
+ },
+ {
+  "id": "halo_kirmizi",
+  "name": "Kızıl Hale",
+  "slot": "head",
+  "shape": "halo",
+  "particle": "dust:ff2a2a",
+  "rarity": "Nadir",
+  "price": 300,
+  "free": false
+ },
+ {
+  "id": "halo_mor",
+  "name": "Mor Hale",
+  "slot": "head",
+  "shape": "halo",
+  "particle": "dust:a43cf0",
+  "rarity": "Nadir",
+  "price": 500,
+  "free": false
+ },
+ {
+  "id": "halo_kalp",
+  "name": "Kalp Hale",
+  "slot": "head",
+  "shape": "halo",
+  "particle": "minecraft:heart",
+  "rarity": "Nadir",
+  "price": 450,
+  "free": false
+ },
+ {
+  "id": "crown_altin",
+  "name": "Altın Taç",
+  "slot": "head",
+  "shape": "crown",
+  "particle": "dust:ffd21f",
+  "rarity": "Efsanevi",
+  "price": 2400,
+  "free": false
+ },
+ {
+  "id": "crown_alev",
+  "name": "Alev Taç",
+  "slot": "head",
+  "shape": "crown",
+  "particle": "minecraft:flame",
+  "rarity": "Nadir",
+  "price": 650,
+  "free": false
+ },
+ {
+  "id": "crown_ruh",
+  "name": "Ruh Alevi Taç",
+  "slot": "head",
+  "shape": "crown",
+  "particle": "minecraft:soul_fire_flame",
+  "rarity": "Epik",
+  "price": 1300,
+  "free": false
+ },
+ {
+  "id": "crown_buyulu",
+  "name": "Büyülü Taç",
+  "slot": "head",
+  "shape": "crown",
+  "particle": "minecraft:enchant",
+  "rarity": "Yaygın",
+  "price": 300,
+  "free": false
+ },
+ {
+  "id": "cloud_kar",
+  "name": "Kar Bulut",
+  "slot": "head",
+  "shape": "cloud",
+  "particle": "minecraft:snowflake",
+  "rarity": "Ücretsiz",
+  "price": 0,
+  "free": true
+ },
+ {
+  "id": "cloud_elektrik",
+  "name": "Elektrik Bulut",
+  "slot": "head",
+  "shape": "cloud",
+  "particle": "minecraft:electric_spark",
+  "rarity": "Epik",
+  "price": 1100,
+  "free": false
+ },
+ {
+  "id": "cloud_kirmizi",
+  "name": "Kızıl Bulut",
+  "slot": "head",
+  "shape": "cloud",
+  "particle": "dust:ff2a2a",
+  "rarity": "Nadir",
+  "price": 350,
+  "free": false
+ },
+ {
+  "id": "cloud_doga",
+  "name": "Doğa Bulut",
+  "slot": "head",
+  "shape": "cloud",
+  "particle": "minecraft:happy_villager",
+  "rarity": "Yaygın",
+  "price": 100,
+  "free": false
+ },
+ {
+  "id": "wings_gumus",
+  "name": "Gümüş Kanatlar",
+  "slot": "back",
+  "shape": "wings",
+  "particle": "minecraft:end_rod",
+  "rarity": "Yaygın",
+  "price": 250,
+  "free": false
+ },
+ {
+  "id": "wings_altin",
+  "name": "Altın Kanatlar",
+  "slot": "back",
+  "shape": "wings",
+  "particle": "dust:ffd21f",
+  "rarity": "Efsanevi",
+  "price": 3600,
+  "free": false
+ },
+ {
+  "id": "wings_alev",
+  "name": "Alev Kanatlar",
+  "slot": "back",
+  "shape": "wings",
+  "particle": "minecraft:flame",
+  "rarity": "Nadir",
+  "price": 950,
+  "free": false
+ },
+ {
+  "id": "wings_ruh",
+  "name": "Ruh Alevi Kanatlar",
+  "slot": "back",
+  "shape": "wings",
+  "particle": "minecraft:soul_fire_flame",
+  "rarity": "Epik",
+  "price": 1900,
+  "free": false
+ },
+ {
+  "id": "wings_mor",
+  "name": "Mor Kanatlar",
+  "slot": "back",
+  "shape": "wings",
+  "particle": "dust:a43cf0",
+  "rarity": "Nadir",
+  "price": 1200,
+  "free": false
+ },
+ {
+  "id": "wings_kalp",
+  "name": "Kalp Kanatlar",
+  "slot": "back",
+  "shape": "wings",
+  "particle": "minecraft:heart",
+  "rarity": "Nadir",
+  "price": 1100,
+  "free": false
+ },
+ {
+  "id": "trail_doga",
+  "name": "Doğa İz",
+  "slot": "feet",
+  "shape": "trail",
+  "particle": "minecraft:happy_villager",
+  "rarity": "Yaygın",
+  "price": 100,
+  "free": false
+ },
+ {
+  "id": "trail_buyulu",
+  "name": "Büyülü İz",
+  "slot": "feet",
+  "shape": "trail",
+  "particle": "minecraft:enchant",
+  "rarity": "Ücretsiz",
+  "price": 0,
+  "free": true
+ },
+ {
+  "id": "trail_alev",
+  "name": "Alev İz",
+  "slot": "feet",
+  "shape": "trail",
+  "particle": "minecraft:flame",
+  "rarity": "Nadir",
+  "price": 300,
+  "free": false
+ },
+ {
+  "id": "trail_kar",
+  "name": "Kar İz",
+  "slot": "feet",
+  "shape": "trail",
+  "particle": "minecraft:snowflake",
+  "rarity": "Yaygın",
+  "price": 100,
+  "free": false
+ },
+ {
+  "id": "trail_kalp",
+  "name": "Kalp İz",
+  "slot": "feet",
+  "shape": "trail",
+  "particle": "minecraft:heart",
+  "rarity": "Nadir",
+  "price": 350,
+  "free": false
+ },
+ {
+  "id": "ring_doga",
+  "name": "Doğa Halka",
+  "slot": "feet",
+  "shape": "ring",
+  "particle": "minecraft:happy_villager",
+  "rarity": "Ücretsiz",
+  "price": 0,
+  "free": true
+ },
+ {
+  "id": "ring_mor",
+  "name": "Mor Halka",
+  "slot": "feet",
+  "shape": "ring",
+  "particle": "dust:a43cf0",
+  "rarity": "Nadir",
+  "price": 500,
+  "free": false
+ },
+ {
+  "id": "ring_elektrik",
+  "name": "Elektrik Halka",
+  "slot": "feet",
+  "shape": "ring",
+  "particle": "minecraft:electric_spark",
+  "rarity": "Epik",
+  "price": 900,
+  "free": false
+ },
+ {
+  "id": "ring_altin",
+  "name": "Altın Halka",
+  "slot": "feet",
+  "shape": "ring",
+  "particle": "dust:ffd21f",
+  "rarity": "Efsanevi",
+  "price": 1500,
+  "free": false
+ },
+ {
+  "id": "aura_kar",
+  "name": "Kar Aura",
+  "slot": "body",
+  "shape": "aura",
+  "particle": "minecraft:snowflake",
+  "rarity": "Ücretsiz",
+  "price": 0,
+  "free": true
+ },
+ {
+  "id": "aura_buyulu",
+  "name": "Büyülü Aura",
+  "slot": "body",
+  "shape": "aura",
+  "particle": "minecraft:enchant",
+  "rarity": "Yaygın",
+  "price": 200,
+  "free": false
+ },
+ {
+  "id": "aura_alev",
+  "name": "Alev Aura",
+  "slot": "body",
+  "shape": "aura",
+  "particle": "minecraft:flame",
+  "rarity": "Nadir",
+  "price": 400,
+  "free": false
+ },
+ {
+  "id": "aura_ruh",
+  "name": "Ruh Alevi Aura",
+  "slot": "body",
+  "shape": "aura",
+  "particle": "minecraft:soul_fire_flame",
+  "rarity": "Epik",
+  "price": 800,
+  "free": false
+ },
+ {
+  "id": "aura_altin",
+  "name": "Altın Aura",
+  "slot": "body",
+  "shape": "aura",
+  "particle": "dust:ffd21f",
+  "rarity": "Efsanevi",
+  "price": 1500,
+  "free": false
+ },
+ {
+  "id": "orbit_gumus",
+  "name": "Gümüş Yörünge",
+  "slot": "body",
+  "shape": "orbit",
+  "particle": "minecraft:end_rod",
+  "rarity": "Yaygın",
+  "price": 150,
+  "free": false
+ },
+ {
+  "id": "orbit_kirmizi",
+  "name": "Kızıl Yörünge",
+  "slot": "body",
+  "shape": "orbit",
+  "particle": "dust:ff2a2a",
+  "rarity": "Nadir",
+  "price": 400,
+  "free": false
+ },
+ {
+  "id": "orbit_elektrik",
+  "name": "Elektrik Yörünge",
+  "slot": "body",
+  "shape": "orbit",
+  "particle": "minecraft:electric_spark",
+  "rarity": "Epik",
+  "price": 1250,
+  "free": false
+ },
+ {
+  "id": "orbit_ruh",
+  "name": "Ruh Alevi Yörünge",
+  "slot": "body",
+  "shape": "orbit",
+  "particle": "minecraft:soul_fire_flame",
+  "rarity": "Epik",
+  "price": 1100,
+  "free": false
+ },
+ {
+  "id": "helix_buyulu",
+  "name": "Büyülü Sarmal",
+  "slot": "body",
+  "shape": "helix",
+  "particle": "minecraft:enchant",
+  "rarity": "Yaygın",
+  "price": 350,
+  "free": false
+ },
+ {
+  "id": "helix_mor",
+  "name": "Mor Sarmal",
+  "slot": "body",
+  "shape": "helix",
+  "particle": "dust:a43cf0",
+  "rarity": "Nadir",
+  "price": 900,
+  "free": false
+ },
+ {
+  "id": "helix_alev",
+  "name": "Alev Sarmal",
+  "slot": "body",
+  "shape": "helix",
+  "particle": "minecraft:flame",
+  "rarity": "Nadir",
+  "price": 700,
+  "free": false
+ },
+ {
+  "id": "helix_altin",
+  "name": "Altın Sarmal",
+  "slot": "body",
+  "shape": "helix",
+  "particle": "dust:ffd21f",
+  "rarity": "Efsanevi",
+  "price": 2700,
+  "free": false
+ },
+ {
+  "id": "shoulder_gumus",
+  "name": "Gümüş Omuz Parıltısı",
+  "slot": "body",
+  "shape": "shoulder",
+  "particle": "minecraft:end_rod",
+  "rarity": "Ücretsiz",
+  "price": 0,
+  "free": true
+ },
+ {
+  "id": "shoulder_doga",
+  "name": "Doğa Omuz Parıltısı",
+  "slot": "body",
+  "shape": "shoulder",
+  "particle": "minecraft:happy_villager",
+  "rarity": "Yaygın",
+  "price": 100,
+  "free": false
+ },
+ {
+  "id": "shoulder_kalp",
+  "name": "Kalp Omuz Parıltısı",
+  "slot": "body",
+  "shape": "shoulder",
+  "particle": "minecraft:heart",
+  "rarity": "Nadir",
+  "price": 400,
+  "free": false
+ },
+ {
+  "id": "shoulder_elektrik",
+  "name": "Elektrik Omuz Parıltısı",
+  "slot": "body",
+  "shape": "shoulder",
+  "particle": "minecraft:electric_spark",
+  "rarity": "Epik",
+  "price": 800,
+  "free": false
+ }
+]

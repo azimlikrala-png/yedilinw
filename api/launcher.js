@@ -6,6 +6,10 @@ const { q } = require("../lib/common");
 const { issueCode, verifyCode } = require("../lib/codes");
 const { neon } = require("@neondatabase/serverless");
 const crypto = require("node:crypto");
+const CATALOG = require("../lib/cosmetics.json");
+const ITEMS = new Map(CATALOG.map((i) => [i.id, i]));
+const COINS_PER_MIN = 5;
+const DAILY_CAP = 3600; // günde en fazla 720 dakika karşılığı
 
 const TOKEN_MINUTES = 60 * 24 * 30; // 30 gün
 const send = (res, status, obj) => res.status(status).json(obj);
@@ -19,6 +23,10 @@ function ensure() {
       .then(() => q("CREATE INDEX IF NOT EXISTS yn_launcher_rl_k ON yn_launcher_rl (k, t)"))
       .then(() => q("CREATE TABLE IF NOT EXISTS yn_join_tickets (id bigserial PRIMARY KEY, name text NOT NULL, ip text NOT NULL, exp bigint NOT NULL, used boolean NOT NULL DEFAULT false)"))
       .then(() => q("CREATE INDEX IF NOT EXISTS yn_join_tickets_n ON yn_join_tickets (name, exp)"))
+      .then(() => q("CREATE TABLE IF NOT EXISTS yn_wallet (username text PRIMARY KEY, coins bigint NOT NULL DEFAULT 0, last_award bigint NOT NULL DEFAULT 0, day_key text NOT NULL DEFAULT '', day_coins integer NOT NULL DEFAULT 0)"))
+      .then(() => q("CREATE TABLE IF NOT EXISTS yn_cos_owned (username text NOT NULL, item text NOT NULL, PRIMARY KEY (username, item))"))
+      .then(() => q("CREATE TABLE IF NOT EXISTS yn_cos_equipped (username text NOT NULL, slot text NOT NULL, item text NOT NULL, PRIMARY KEY (username, slot))"))
+      .then(() => q("CREATE TABLE IF NOT EXISTS yn_launcher_seen (username text PRIMARY KEY, ts bigint NOT NULL)"))
       .catch((e) => { ready = null; throw e; });
   }
   return ready;
@@ -101,11 +109,74 @@ module.exports = async (req, res) => {
       await q("INSERT INTO yn_join_tickets (name, ip, exp) VALUES ($1, $2, $3)", [mc, normIp(ip), Date.now() + TICKET_SECONDS * 1000]);
       return send(res, 200, { ok: true });
     }
+    // Sunucu eklentisi her dakika çevrimiçi oyuncu adlarını gönderir; launcher'ı açık olanlara +5 jeton
+    if (action === "play.tick") {
+      if (!secretOk(body.secret)) return fail(res, 403, "Yetkisiz", "forbidden");
+      const names = [...new Set((Array.isArray(body.names) ? body.names : []).slice(0, 300).map((n) => String(n).toLowerCase()).filter((n) => /^[a-z0-9_]{3,16}$/.test(n)))];
+      if (!names.length) return send(res, 200, { ok: true, awarded: 0 });
+      const now = Date.now();
+      const day = new Date(now + 3 * 3600000).toISOString().slice(0, 10);
+      await q("INSERT INTO yn_wallet (username) SELECT username FROM yn_launcher_seen WHERE username = ANY($1::text[]) AND ts > $2 ON CONFLICT DO NOTHING", [names, now - 360000]);
+      const r = await q(
+        "UPDATE yn_wallet w SET coins = w.coins + $1, last_award = $2, day_key = $3, day_coins = CASE WHEN w.day_key = $3 THEN w.day_coins + $1 ELSE $1 END " +
+        "FROM yn_launcher_seen s WHERE w.username = s.username AND w.username = ANY($4::text[]) AND s.ts > $5 AND w.last_award < $6 AND (w.day_key <> $3 OR w.day_coins + $1 <= $7) RETURNING w.username",
+        [COINS_PER_MIN, now, day, names, now - 360000, now - 50000, DAILY_CAP]);
+      return send(res, 200, { ok: true, awarded: r.length });
+    }
+    // Kozmetik: oyuncuların taktığı eşyalar (herkese açık; YediliClient modu çağırır)
+    if (action === "cos.equipped") {
+      if ((await count("cos:" + ip, 600000)) >= 120) return fail(res, 429, "Çok fazla istek", "rate");
+      await mark("cos:" + ip);
+      const names = [...new Set((Array.isArray(body.names) ? body.names : []).slice(0, 60).map((n) => String(n).toLowerCase()).filter((n) => /^[a-z0-9_]{3,16}$/.test(n)))];
+      const out = {};
+      if (names.length) {
+        const rows = await q("SELECT username, slot, item FROM yn_cos_equipped WHERE username = ANY($1::text[])", [names]);
+        for (const r of rows) if (ITEMS.has(r.item)) (out[r.username] = out[r.username] || {})[r.slot] = r.item;
+      }
+      return send(res, 200, { ok: true, players: out });
+    }
+    // Kozmetik: cüzdan, envanter ve mağaza (launcher)
+    if (action === "cos.state" || action === "cos.buy" || action === "cos.equip") {
+      const t = await A.readToken(body.token, "launcher");
+      if (!t) return fail(res, 401, "Oturum geçersiz, tekrar giriş yap", "auth");
+      const u = String(t.u).toLowerCase();
+      await q("INSERT INTO yn_wallet (username) VALUES ($1) ON CONFLICT DO NOTHING", [u]);
+      const owned = async () => new Set((await q("SELECT item FROM yn_cos_owned WHERE username = $1", [u])).map((r) => r.item));
+      if (action === "cos.buy") {
+        const it = ITEMS.get(String(body.item || ""));
+        if (!it) return fail(res, 400, "Eşya bulunamadı", "bad_item");
+        if (it.free || (await owned()).has(it.id)) return fail(res, 409, "Bu eşya zaten senin", "owned");
+        const w = await q("UPDATE yn_wallet SET coins = coins - $2 WHERE username = $1 AND coins >= $2 RETURNING coins", [u, it.price]);
+        if (!w.length) return fail(res, 402, "Yeterli jetonun yok", "no_coins");
+        await q("INSERT INTO yn_cos_owned (username, item) VALUES ($1, $2) ON CONFLICT DO NOTHING", [u, it.id]);
+      }
+      if (action === "cos.equip") {
+        const it = ITEMS.get(String(body.item || ""));
+        if (!it) {
+          const slot = String(body.slot || "");
+          if (!["head", "back", "feet", "body"].includes(slot)) return fail(res, 400, "Eşya bulunamadı", "bad_item");
+          await q("DELETE FROM yn_cos_equipped WHERE username = $1 AND slot = $2", [u, slot]); // takılı olanı çıkar
+        } else {
+          if (!it.free && !(await owned()).has(it.id)) return fail(res, 403, "Bu eşyaya sahip değilsin", "not_owned");
+          await q("INSERT INTO yn_cos_equipped (username, slot, item) VALUES ($1, $2, $3) ON CONFLICT (username, slot) DO UPDATE SET item = EXCLUDED.item", [u, it.slot, it.id]);
+        }
+      }
+      const w = await q("SELECT coins, day_coins, day_key FROM yn_wallet WHERE username = $1", [u]);
+      const day = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+      const eq = {};
+      for (const r of await q("SELECT slot, item FROM yn_cos_equipped WHERE username = $1", [u])) eq[r.slot] = r.item;
+      return send(res, 200, {
+        ok: true, coins: Number(w[0].coins), perMinute: COINS_PER_MIN,
+        todayLeft: Math.max(0, DAILY_CAP - (w[0].day_key === day ? Number(w[0].day_coins) : 0)),
+        owned: [...(await owned())], equipped: eq, catalog: CATALOG
+      });
+    }
     // Launcher açık: rozeti 5 dakika uzat (launcher 2 dakikada bir gönderir)
     if (action === "heartbeat") {
       const t = await A.readToken(body.token, "launcher");
       if (!t) return fail(res, 401, "Oturum geçersiz, tekrar giriş yap", "auth");
       await badge(true, t.n || t.u);
+      await q("INSERT INTO yn_launcher_seen (username, ts) VALUES ($1, $2) ON CONFLICT (username) DO UPDATE SET ts = EXCLUDED.ts", [String(t.u).toLowerCase(), Date.now()]);
       return send(res, 200, { ok: true });
     }
     // Çıkış: anahtar sunucuda tutulmaz, launcher kendi kopyasını siler; rozet hemen kalkar
