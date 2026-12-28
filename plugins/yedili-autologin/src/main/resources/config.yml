@@ -1,0 +1,5 @@
+# Site adresi ve gizli anahtar. Anahtarı kimseyle paylaşma.
+api-url: "https://yedili-network.vercel.app/api/launcher"
+secret: ""
+# Otomatik girişte oyuncuya gösterilecek mesaj ("" yazarsan mesaj yok)
+message: "&aYedili Launcher ile girdiğin için otomatik giriş yapıldı."
