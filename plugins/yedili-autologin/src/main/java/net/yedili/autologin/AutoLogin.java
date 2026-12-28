@@ -37,15 +37,18 @@ public final class AutoLogin extends JavaPlugin implements Listener {
             authMe = api.getMethod("getInstance").invoke(null);
             forceLogin = api.getMethod("forceLogin", Player.class);
             isAuthenticated = api.getMethod("isAuthenticated", Player.class);
+            getServer().getPluginManager().registerEvents(this, this);
         } catch (Throwable t) {
-            getLogger().severe("AuthMe API bulunamadı. Bu eklenti AuthMe'nin kurulu olduğu sunucuda çalışmalı.");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
+            getLogger().info("AuthMe bulunamadı: otomatik giriş kapalı, sadece oyun süresi jetonu çalışır.");
         }
         if (getConfig().getString("secret", "").length() < 16) {
-            getLogger().warning("config.yml içinde 'secret' boş. Otomatik giriş çalışmaz.");
+            getLogger().warning("config.yml içinde 'secret' boş. Eklenti çalışmaz.");
+            return;
         }
-        getServer().getPluginManager().registerEvents(this, this);
+        if (getConfig().getBoolean("playtime", true)) {
+            // Her dakika çevrimiçi oyuncu adlarını siteye gönder (launcher açık olanlara +5 jeton)
+            Bukkit.getScheduler().runTaskTimer(this, this::tick, 1200L, 1200L);
+        }
     }
 
     @EventHandler
@@ -77,6 +80,24 @@ public final class AutoLogin extends JavaPlugin implements Listener {
             } catch (Exception ex) {
                 getLogger().log(Level.WARNING, "Site ile konuşulamadı, normal giriş istenecek: " + ex.getMessage());
             }
+        });
+    }
+
+    private void tick() {
+        StringBuilder names = new StringBuilder();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!NAME.matcher(p.getName()).matches()) continue;
+            if (names.length() > 0) names.append(',');
+            names.append('"').append(esc(p.getName())).append('"');
+        }
+        if (names.length() == 0) return;
+        final String body = "{\"action\":\"play.tick\",\"secret\":\"" + esc(getConfig().getString("secret", "")) + "\",\"names\":[" + names + "]}";
+        final HttpRequest req = HttpRequest.newBuilder(URI.create(getConfig().getString("api-url")))
+                .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
+            try { http.send(req, HttpResponse.BodyHandlers.discarding()); }
+            catch (Exception ex) { getLogger().log(Level.FINE, "Oyun süresi bildirilemedi: " + ex.getMessage()); }
         });
     }
 

@@ -3,3 +3,6 @@ api-url: "https://yedili-network.vercel.app/api/launcher"
 secret: ""
 # Otomatik girişte oyuncuya gösterilecek mesaj ("" yazarsan mesaj yok)
 message: "&aYedili Launcher ile girdiğin için otomatik giriş yapıldı."
+
+# Her dakika oyundaki oyuncuları siteye bildir (launcher açık olanlara +5 jeton). Her sunucuda açık olsun.
+playtime: true

@@ -2,5 +2,5 @@ name: YediliAutoLogin
 version: ${project.version}
 main: net.yedili.autologin.AutoLogin
 api-version: '1.21'
-description: Yedili launcher ile giren oyuncuyu AuthMe'de otomatik giriş yaptırır
+description: Launcher ile giren oyuncuya otomatik AuthMe girişi ve oyun süresi jetonu
 softdepend: [AuthMe]
