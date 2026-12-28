@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ["plugins/yedili-autologin/**", ".github/workflows/build-plugin.yml"]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,3 +18,9 @@ jobs:
         with:
           name: YediliAutoLogin
           path: plugins/yedili-autologin/target/YediliAutoLogin.jar
+      - name: Sürüm olarak yayınla (indirmek için)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete autologin-latest --yes --cleanup-tag || true
+          gh release create autologin-latest plugins/yedili-autologin/target/YediliAutoLogin.jar --title "YediliAutoLogin (son sürüm)" --notes "Sunucuya (AuthMe kurulu olan) plugins klasörüne koy. Gizli anahtarı config.yml'e yaz."
