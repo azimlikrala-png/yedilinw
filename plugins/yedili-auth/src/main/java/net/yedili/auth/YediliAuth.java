@@ -145,7 +145,7 @@ public final class YediliAuth extends JavaPlugin implements Listener {
         switch (st) {
             case "ok": success(p, s, "&aGiriş başarılı!"); break;
             case "need2fa": s.st = St.TWOFA; promptCode(p, s, "(" + r.get("to").getAsString() + ")"); break;
-            case "bad": { int rem = r.get("remaining").getAsInt(); promptLogin(p, s, "&cŞifre yanlış! Kalan hakkın: " + rem); if (s.st == St.TWOFA) promptCode(p, s, "&cKod yanlış! Kalan hakkın: " + rem); break; }
+            case "bad": { int rem = r.get("remaining").getAsInt(); if (s.st == St.TWOFA) promptCode(p, s, "&cKod yanlış! Kalan hakkın: " + rem); else promptLogin(p, s, "&cŞifre yanlış! Kalan hakkın: " + rem); break; }
             case "kick": p.kickPlayer(c("&cÇok fazla yanlış deneme.\n&7" + (r.get("until").getAsLong() > 0 ? "Hesap " + mins(r.get("until").getAsLong()) + " kilitlendi." : "Tekrar dene."))); break;
             case "locked": p.kickPlayer(c("&cBu hesap geçici olarak kilitli.\n&7Kalan süre: " + mins(r.get("until").getAsLong()))); break;
             case "frozen": p.kickPlayer(c("&cBu hesap dondurulmuş.\n&7Sitemizden Ayarlar'dan açabilirsin.")); break;

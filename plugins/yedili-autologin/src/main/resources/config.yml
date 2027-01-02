@@ -6,3 +6,7 @@ message: "&aYedili Launcher ile girdiğin için otomatik giriş yapıldı."
 
 # Her dakika oyundaki oyuncuları siteye bildir (launcher açık olanlara +5 jeton). Her sunucuda açık olsun.
 playtime: true
+
+# Siteden "Kod gönder" ile gelen giriş kodlarını oyuncuya ilet, /kodkapat /kodaktif
+site-codes: true
+sec-api-url: "https://yedili-network.vercel.app/api/sec"

@@ -4,3 +4,8 @@ main: net.yedili.autologin.AutoLogin
 api-version: '1.21'
 description: Launcher ile giren oyuncuya otomatik AuthMe girişi ve oyun süresi jetonu
 softdepend: [AuthMe]
+commands:
+  kodkapat:
+    description: Siteden sana kod gönderilmesini kapat
+  kodaktif:
+    description: Siteden sana kod gönderilmesini aç
