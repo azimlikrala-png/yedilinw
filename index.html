@@ -93,6 +93,20 @@ button{font-family:inherit}
 
 /* DUYURU PANELİ */
 .umenu,.bellwrap{position:relative}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+@media(max-width:800px){.faq{grid-template-columns:1fr}}
+.faq .q{background:var(--card,#141a22);border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
+.faq .qh{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 18px;background:none;border:0;color:inherit;font:inherit;font-weight:600;text-align:start;cursor:pointer}
+.faq .pm{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;color:#3cc878;font-size:1.2rem;line-height:1}
+.faq .qa{padding:0 18px 16px;line-height:1.6;opacity:.85;white-space:pre-line}
+.set-sec{border-top:1px solid rgba(255,255,255,.08);margin-top:14px;padding-top:12px}
+.set-sec h4{margin:0 0 8px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.set-row input[type=number]{width:84px}
+.note-item{padding:8px 10px;border-radius:8px;margin:4px 0;background:rgba(255,255,255,.04)}
+.note-item small{display:block;opacity:.7}
+.note-item p{margin:4px 0 0;opacity:.9}
+
 .overlay{position:fixed;inset:0;z-index:20}
 .dropdown{position:absolute;inset-inline-end:0;top:50px;z-index:30;min-width:240px;max-width:min(340px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 10px 40px var(--shadow)}
 .dropdown .dname{padding:8px 10px 10px;font-weight:800;border-bottom:1px solid var(--line);margin-bottom:8px;word-break:break-all}
@@ -269,6 +283,9 @@ form{text-align:start}
       <div class="card mode"><span>⚔️</span><b>PVP / Practice</b><small data-i18n="modePvp"></small></div>
     </section>
 
+    <h2 class="title" data-i18n="faqTitle"></h2>
+    <section class="wrap"><div class="faq" id="faqBox"></div></section>
+
     <section class="card dc" style="margin-top:22px">
       <div class="txt">
         <h3>💬 <span data-i18n="dcTitle"></span></h3>
@@ -397,6 +414,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+  renderFaq();
   $("#langSel").setAttribute("aria-label", t("langLabel"));
   $("#pageSel").setAttribute("aria-label", t("home"));
   $("#bellBtn").setAttribute("aria-label", t("bell"));
@@ -459,10 +477,11 @@ document.querySelectorAll(".copy").forEach(function (b) {
 });
 
 /* ============ DUYURULAR (zil) ============ */
-var ANN = [], NOTIFS = [];
+var ANN = [], NOTIFS = [], SNOTES = [];
 function loadBell() {
-  call("/api/app", { action: "bell" }).then(function (r) { if (r.ok) { ANN = r.d.items || []; renderBell(); } });
-  if (me && me.username) call("/api/app", { action: "notif.list" }).then(function (r) { if (r.ok) { NOTIFS = r.d.items || []; renderBell(); } });
+  if (!me || !me.username) { ANN = []; NOTIFS = []; SNOTES = []; renderBell(); return; }
+  call("/api/sec", { action: "notes.list" }).then(function (r) { if (r.ok) { ANN = r.d.ann || []; SNOTES = r.d.notes || []; renderBell(); } });
+  call("/api/app", { action: "notif.list" }).then(function (r) { if (r.ok) { NOTIFS = r.d.items || []; renderBell(); } });
 }
 function seenId() { return parseInt(store("yn_seen") || "0", 10) || 0; }
 var NKIND = { ticket_reply: "notifTicket", app_reply: "notifApp", app_accepted: "notifAccepted", app_rejected: "notifRejected" };
@@ -473,24 +492,30 @@ function openNotif(n) {
 }
 function renderBell() {
   var list = $("#updList"); list.textContent = "";
+  show($("#bellBtn").parentNode, !!(me && me.username));
   var mine = (me && me.username) ? NOTIFS : [];
   mine.forEach(function (n) {
     if (!NKIND[n.kind]) return;
     list.appendChild(h("button", { type: "button", class: "nitem", style: n.read ? "opacity:.65" : "", onclick: function () { openNotif(n); } }, [h("small", { text: fmt(n.at), style: "display:block" }), h("b", { text: (n.read ? "" : "● ") + t(NKIND[n.kind]) + " (#" + n.ref + ")" })]));
   });
-  if (!ANN.length && !mine.length) list.appendChild(h("div", { class: "empty", text: t("noUpdates") }));
+  SNOTES.forEach(function (n) {
+    list.appendChild(h("div", { class: "note-item", style: n.read ? "opacity:.7" : "" }, [h("small", { text: fmt(n.at) }), h("b", { text: (n.read ? "" : "● ") + n.title }), h("p", { text: n.body })]));
+  });
+  if (!ANN.length && !mine.length && !SNOTES.length) list.appendChild(h("div", { class: "empty", text: t("noUpdates") }));
   ANN.forEach(function (u) {
     list.appendChild(h("div", { class: "upd" }, [h("small", { text: fmt(u.at) + " · " + u.author }), h("b", { text: u.title }), h("p", { text: u.body })]));
   });
-  var seen = seenId(), n = ANN.filter(function (u) { return u.id > seen; }).length + mine.filter(function (x) { return !x.read; }).length;
+  var seen = seenId(), n = ANN.filter(function (u) { return u.id > seen; }).length + mine.filter(function (x) { return !x.read; }).length + SNOTES.filter(function (x) { return !x.read; }).length;
   $("#bellDot").textContent = n; show($("#bellDot"), n > 0);
 }
 function bell(on) {
   show($("#bellDd"), on); show($("#bellOv"), on); if (on) placeDd($("#bellDd"), $("#bellBtn"));
   if (on) {
     var mx = 0; ANN.forEach(function (u) { if (u.id > mx) mx = u.id; }); if (mx) store("yn_seen", String(mx));
-    var had = NOTIFS.some(function (x) { return !x.read; }); renderBell();
+    var had = NOTIFS.some(function (x) { return !x.read; }), hadS = SNOTES.some(function (x) { return !x.read; }); renderBell();
+    if (hadS && me && me.username) call("/api/sec", { action: "notes.read" });
     if (had && me && me.username) call("/api/app", { action: "notif.read" }).then(function () { setTimeout(loadBell, 4000); });
+    else if (hadS) setTimeout(loadBell, 4000);
     else loadBell();
   }
 }
@@ -517,6 +542,7 @@ function renderBar() {
     $("#ddEmail").textContent = me.email ? "✉ " + me.email + (me.twofa ? "  🔐" : "") : t("noEmailYet");
     var act = $("#ddAct"); act.textContent = "";
     function addb(key, fn) { act.appendChild(h("button", { type: "button", class: "btn sm ghost", text: t(key), onclick: function () { show($("#dd"), false); show($("#ov"), false); fn(); } })); }
+    addb("secSettings", flowSettings);
     if (!me.email) addb("emailAdd", flowEmailAdd);
     else { addb("emailChange", flowEmailChange); addb(me.twofa ? "secOff" : "secOn", function () { flowSec(!me.twofa); }); }
     var b = $("#avBtn"); b.textContent = "";
@@ -713,9 +739,43 @@ function authCard(box, L) {
         if (r.ok) return finish();
         note(msg, errMsg(r.d, L));
       });
-    } }, [uF, emF, field(T_("password", L), p), p2F, hint, hm.el, msg, btn, h("div", { style: "text-align:center;margin-top:12px" }, [fg])]);
+    } }, [uF, emF, field(T_("password", L), p), p2F, hint, hm.el, msg, btn, h("div", { style: "text-align:center;margin-top:12px" }, [fg, h("br"), h("a", { href: "javascript:void(0)", class: "flink", text: T_("qcLink", L), onclick: quick })])]);
     card.appendChild(h("div", { class: "tabs" }, [tabL, tabR])); card.appendChild(form);
     setMode("login");
+  }
+  function quick() {
+    head(); card.appendChild(h("h3", { text: "⚡ " + T_("qcTitle", L), style: "margin-bottom:6px" }));
+    var inner = h("div"); card.appendChild(inner);
+    var un = h("input", { maxlength: "17", autocomplete: "username", autocapitalize: "none", autocorrect: "off", required: "required" });
+    var msg = h("div", { class: "msg", hidden: "hidden" }), hm = human(L), btn = h("button", { class: "btn", type: "submit", text: T_("qcSend", L) });
+    inner.appendChild(h("p", { class: "lead", style: "margin:0 0 6px;text-align:start", text: T_("qcInfo", L) }));
+    inner.appendChild(h("form", { onsubmit: function (e) {
+      e.preventDefault(); note(msg, "");
+      var cap = hm.get(); if (!cap) return note(msg, T_("humanNeed", L));
+      btn.disabled = true;
+      call("/api/sec", { action: "qc.send", username: un.value, cap: cap }).then(function (r) {
+        btn.disabled = false; hm.reset();
+        if (!r.ok) return note(msg, errMsg(r.d, L));
+        var name = un.value.trim(), secs = r.d.secs || 90, end = Date.now() + secs * 1000;
+        inner.textContent = "";
+        var cd = h("div", { class: "hint" }), m2 = h("div", { class: "msg", hidden: "hidden" });
+        var ci = h("input", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: "8", pattern: "[0-9]*", placeholder: "••••••••", style: "text-align:center;font-size:1.5rem;letter-spacing:.3em" });
+        var b2 = h("button", { class: "btn", type: "submit", text: T_("login", L) });
+        var tm = setInterval(function () { var l = Math.max(0, Math.round((end - Date.now()) / 1000)); cd.textContent = T_("qcLeft", L) + " " + l + " sn"; if (!l) clearInterval(tm); }, 500);
+        inner.appendChild(h("p", { class: "ok", text: T_("qcSent", L) }));
+        inner.appendChild(h("form", { onsubmit: function (e2) {
+          e2.preventDefault(); note(m2, "");
+          if (!/^\d{8}$/.test(ci.value.trim())) return note(m2, T_("e_bad_code", L));
+          b2.disabled = true;
+          call("/api/sec", { action: "qc.verify", username: name, code: ci.value.trim() }).then(function (r2) {
+            b2.disabled = false;
+            if (!r2.ok) return note(m2, errMsg(r2.d, L));
+            clearInterval(tm); finish();
+          });
+        } }, [field(T_("qcCode", L), ci), cd, m2, b2]));
+      });
+    } }, [field(T_("username", L), un), hm.el, msg, btn]));
+    card.appendChild(h("button", { class: "btn ghost", type: "button", text: T_("backLogin", L), onclick: main }));
   }
   function twoStep(d) {
     head(); card.appendChild(h("h3", { text: "🔐 " + T_("code2fa", L), style: "margin-bottom:10px" }));
@@ -766,6 +826,63 @@ function authCard(box, L) {
     } }, [field(T_("usernameFull", L), un), field(T_("newPw", L), p1, T_("hintPass", L)), field(T_("newPw2", L), p2), msg, btn]));
   }
   main();
+}
+
+
+/* ---- Güvenlik ayarları ---- */
+function flowSettings() {
+  var m = modal(t("secSettings"));
+  m.body.appendChild(h("p", { class: "lead", text: "…" }));
+  call("/api/sec", { action: "set.get" }).then(function (r) {
+    m.body.textContent = "";
+    if (lostAuth(r)) return m.close();
+    if (!r.ok) return m.body.appendChild(h("div", { class: "msg", text: errMsg(r.d, lang) }));
+    var s = r.d.s;
+    function chk(label, on, hint) { var c = h("input", { type: "checkbox" }); c.checked = !!on; return { c: c, el: h("div", {}, [h("label", { class: "set-row" }, [h("span", { text: label }), c]), hint ? h("div", { class: "hint", text: hint }) : null]) }; }
+    function num(label, v, lo, hi, hint) { var i = h("input", { type: "number", min: lo, max: hi, value: v }); return { i: i, el: h("div", {}, [h("label", { class: "set-row" }, [h("span", { text: label }), i]), hint ? h("div", { class: "hint", text: hint }) : null]) }; }
+    var maxF = num(t("setMaxFails"), s.maxFails, 1, 10, t("setMaxFailsHint"));
+    var lockM = num(t("setLockMin"), s.lockMin, 0, 1440, t("setLockMinHint"));
+    var fr = chk(t("setFreeze"), s.freeze, t("setFreezeHint"));
+    var rem = chk(t("setRemember"), s.remember, t("setRememberHint"));
+    var ips = h("input", { maxlength: "200", value: (s.ips || []).join(", "), placeholder: r.d.yourIp });
+    var ipsF = h("div", {}, [h("label", { text: t("setIps") }), ips, h("div", { class: "hint", text: t("setIpsHint") + " " + r.d.yourIp })]);
+    var qc = chk(t("setCodeLogin"), s.codeLogin, t("setCodeLoginHint"));
+    var nt = chk(t("setNotif"), s.notif, t("setNotifHint"));
+    var an = chk(t("setAnn"), s.ann, t("setAnnHint"));
+    var msg = h("div", { class: "msg", hidden: "hidden" });
+    var save = h("button", { class: "btn", type: "button", text: t("save") });
+    save.onclick = function () {
+      save.disabled = true; note(msg, "");
+      call("/api/sec", { action: "set.save", maxFails: maxF.i.value, lockMin: lockM.i.value, freeze: fr.c.checked, remember: rem.c.checked, ips: ips.value.split(/[,\s]+/).filter(Boolean), codeLogin: qc.c.checked, notif: nt.c.checked, ann: an.c.checked }).then(function (r2) {
+        save.disabled = false;
+        if (lostAuth(r2)) return m.close();
+        note(msg, r2.ok ? t("saved") : errMsg(r2.d, lang), r2.ok); if (r2.ok) loadBell();
+      });
+    };
+    m.body.appendChild(h("div", { class: "set-sec" }, [h("h4", { text: "🔒 " + t("setSecTitle") }), maxF.el, lockM.el, fr.el]));
+    if (r.d.locked) {
+      var ub = h("button", { class: "btn sm ghost", type: "button", text: t("setUnlock") });
+      ub.onclick = function () { call("/api/sec", { action: "set.unlock" }).then(function () { ub.remove(); note(msg, t("saved"), true); }); };
+      m.body.appendChild(h("div", { class: "msg", text: t("setLockedNow") + " " + fmt(r.d.locked) })); m.body.appendChild(ub);
+    }
+    m.body.appendChild(h("div", { class: "set-sec" }, [h("h4", { text: "🧠 " + t("setConv") }), rem.el, ipsF, qc.el]));
+    m.body.appendChild(h("div", { class: "set-sec" }, [h("h4", { text: "🔔 " + t("setNotifTitle") }), nt.el, an.el]));
+    m.body.appendChild(h("div", { class: "set-sec" }, [msg, save]));
+  });
+}
+
+/* ---- Sık sorulan sorular ---- */
+function renderFaq() {
+  var box = $("#faqBox"); if (!box) return; box.textContent = "";
+  for (var i = 1; i <= 16; i++) {
+    (function (i) {
+      var qk = "faqQ" + i, ak = "faqA" + i; if (T_(qk) === qk) return;
+      var ans = h("div", { class: "qa", text: t(ak), hidden: "hidden" }), pm = h("span", { class: "pm", text: "+" });
+      var head = h("button", { type: "button", class: "qh", "aria-expanded": "false" }, [h("span", { text: t(qk) }), pm]);
+      head.onclick = function () { var open = ans.hidden; ans.hidden = !open; pm.textContent = open ? "−" : "+"; head.setAttribute("aria-expanded", open ? "true" : "false"); };
+      box.appendChild(h("div", { class: "q" }, [head, ans]));
+    })(i);
+  }
 }
 
 /* ---- Profil: e-posta ve güvenlik sistemi ---- */

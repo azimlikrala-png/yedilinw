@@ -31,7 +31,10 @@ module.exports = async (req, res) => {
     const b = req.body && typeof req.body === "object" ? req.body : {};
     const action = String(b.action || "");
 
-    // ---- Herkese açık: duyurular ----
+    const s = await readSession(req);
+    if (!s) return fail(res, 401, "auth", "Önce giriş yapmalısın");
+
+    // ---- Duyurular: sadece giriş yapmış hesaplara ----
     if (action === "bell") {
       const rows = await q("SELECT id, author_name, title, body, created_at FROM yn_announcements ORDER BY id DESC LIMIT 20");
       return send(res, 200, {
@@ -39,9 +42,6 @@ module.exports = async (req, res) => {
         items: rows.map((r) => ({ id: num(r.id), author: r.author_name, title: r.title, body: r.body, at: num(r.created_at) })),
       });
     }
-
-    const s = await readSession(req);
-    if (!s) return fail(res, 401, "auth", "Önce giriş yapmalısın");
 
     // ---- Yetkili panel erişimi (sadece kurucular) ----
     if (action === "access.list") {

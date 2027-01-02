@@ -97,7 +97,14 @@ module.exports = async (req, res) => {
       const ip = normIp(body.ip);
       if (!/^\.?[a-z0-9_]{3,16}$/.test(name) || !ip) return send(res, 200, { ok: true, allow: false });
       const r = await q("UPDATE yn_join_tickets SET used = true WHERE id = (SELECT id FROM yn_join_tickets WHERE name = $1 AND ip = $2 AND used = false AND exp > $3 ORDER BY id DESC LIMIT 1) AND used = false RETURNING id", [name, ip, Date.now()]);
-      return send(res, 200, { ok: true, allow: r.length === 1 });
+      if (r.length !== 1) return send(res, 200, { ok: true, allow: false });
+      // Dondurulmuş veya kilitli hesaba otomatik giriş yok
+      try {
+        const fz = await q("SELECT 1 FROM yn_sec2 WHERE username = $1 AND freeze = true", [name]);
+        const lk = await q("SELECT 1 FROM yn_locks WHERE username = $1 AND until > $2", [name, Date.now()]);
+        if (fz.length || lk.length) return send(res, 200, { ok: true, allow: false });
+      } catch (e) { /* tablolar henüz yok: kısıtlama da yok */ }
+      return send(res, 200, { ok: true, allow: true });
     }
     // Launcher, Yedili sunucusuna girmeden hemen önce bilet alır
     if (action === "join.ticket") {
