@@ -1,0 +1,17 @@
+# Sitenin API adresi ve ortak gizli anahtar (YediliAutoLogin'deki ile AYNI)
+api-url: "https://yedili-network.vercel.app/api/sec"
+launcher-api-url: "https://yedili-network.vercel.app/api/launcher"
+secret: ""
+site-url: "yedili-network.vercel.app"
+# Giriş yapılınca gidilecek yer (boş bırakırsan olduğun yerde kalırsın)
+spawn:
+  world: ""
+  x: 0.5
+  y: 64.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+# Giriş için süre (saniye)
+login-timeout: 90
+# Java oyuncularına diyalog ekranı göster (1.21.7+). Kapalıysa sadece /login /register
+dialogs: true

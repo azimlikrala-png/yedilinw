@@ -1,0 +1,23 @@
+name: YediliAuth derle
+on:
+  workflow_dispatch:
+  push:
+    paths: ["plugins/yedili-auth/**", ".github/workflows/build-auth.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: maven }
+      - run: mvn -B -q package
+        working-directory: plugins/yedili-auth
+      - name: Sürüm olarak yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete auth-latest --yes --cleanup-tag || true
+          sleep 3
+          gh release create auth-latest plugins/yedili-auth/target/YediliAuth.jar --title "YediliAuth (son sürüm)" --notes "Lobi sunucusunun plugins klasörüne koy (AuthMe yerine). config.yml'e secret yaz."

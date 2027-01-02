@@ -1,0 +1,18 @@
+name: YediliAuth
+version: ${project.version}
+main: net.yedili.auth.YediliAuth
+api-version: '1.21'
+description: Yedili NETWORK giriş sistemi (site ile ortak hesap, e-posta kodu, 2FA, kilit)
+commands:
+  login:
+    aliases: [l, giris]
+    description: Giriş yap
+  register:
+    aliases: [reg, kayit]
+    description: Kayıt ol
+  eposta:
+    aliases: [email, mail]
+    description: Hesabına e-posta ekle
+  kod:
+    aliases: [code]
+    description: E-posta kodunu gir
